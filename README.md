@@ -1,6 +1,6 @@
 # Flux
 
-A bold, fast alternative WebUI for [qBittorrent](https://www.qbittorrent.org/). It's one layout that works on a phone and on a 4K monitor. Plain HTML, CSS and JavaScript: no build step, no dependencies, and nothing is loaded from the internet.
+Alternative WebUI for [qBittorrent](https://www.qbittorrent.org/). Works both on a phone and on a desktop. Plain HTML, CSS and JavaScript.
 
 ![Flux on desktop](docs/screenshots/desktop.png)
 
@@ -11,21 +11,17 @@ A bold, fast alternative WebUI for [qBittorrent](https://www.qbittorrent.org/). 
 
 **Live demo:** open `docs/index.html` (it runs against a fake in-browser API), or the GitHub Pages link in the repo sidebar if it's enabled.
 
+## AI Disclosure
+
+This is a vibe-coded project.
+
 ## Features
 
 - **Live list:** incremental `sync/maindata` updates, and every row fills up like its own progress bar. Choose cards or a compact table that drops columns gracefully on narrow screens.
-- **Filters:** status, category, tag and tracker, each with counts. Plus full-text search and 12 sort keys.
-- **Details:** overview, piece map, files with priorities, trackers (add or remove) and peers with country flags.
-- **Adding torrents:** magnets or URLs, .torrent files from a file picker, dropped anywhere on the page, or a magnet link pasted anywhere. You can set category, tags, save path, sequential download and first/last pieces first.
-- **Actions:** start, stop, force start, delete (with or without files), category, tags, move, rename, speed and ratio limits, sequential download, first/last pieces first, automatic management, super seeding, recheck, reannounce, queue order, and copy magnet link or hash.
-- **Multi-select:** Cmd/Ctrl-click, Shift-click for ranges, or long-press on touch screens, with a floating bar for bulk actions.
-- **Settings:** turtle mode (alternative speed limits) with its schedule, global limits, downloads, queueing, connection, and the Web UI's address, HTTPS, login, allowed networks and security options.
 - **Look:** dark and light themes with 5 accent colours. On phones there are bottom tabs and sheets, and you can add it to your home screen (PWA manifest).
 - **Keyboard:** `/` search · `n` add · `j`/`k` move · `Enter` details · `Space` start/stop · `x` select · `Del` delete · `d` density · `t` turtle mode · `,` settings · `?` help.
 
 Works with qBittorrent 4.1+ (WebUI API v2), including 5.x's new start/stop endpoints, which are detected automatically.
-
-<img src="docs/screenshots/desktop-light-compact.png" alt="Light theme, compact density">
 
 ## Install
 
