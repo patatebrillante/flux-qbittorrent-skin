@@ -9,7 +9,7 @@ Alternative WebUI for [qBittorrent](https://www.qbittorrent.org/). Works both on
   <img src="docs/screenshots/mobile-details.png" width="260" alt="Torrent details on a phone">
 </p>
 
-**Live demo:** open `docs/index.html` (it runs against a fake in-browser API), or the GitHub Pages link in the repo sidebar if it's enabled.
+**Live demo:** open `docs/index.html` (it runs against a fake in-browser API) locally, or on the GitHub Pages [link](https://patatebrillante.github.io/flux-qbittorrent-skin/).
 
 ## AI Disclosure
 
