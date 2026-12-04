@@ -1,5 +1,8 @@
 name: Release
+# Publishing a release (or pushing a v* tag) builds flux-<tag>.zip and attaches it to the release.
 on:
+  release:
+    types: [published]
   push:
     tags: ['v*']
 permissions:
@@ -11,9 +14,16 @@ jobs:
       - uses: actions/checkout@v4
       - name: Package
         run: |
+          TAG="${GITHUB_REF_NAME}"
           cp README.md flux/README.md
-          zip -r flux-${GITHUB_REF_NAME}.zip flux -x 'flux/public/mock.js'
-      - name: Publish release
+          zip -r "flux-${TAG}.zip" flux -x 'flux/public/mock.js'
+          echo "TAG=${TAG}" >> "$GITHUB_ENV"
+      - name: Attach to release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" "flux-${GITHUB_REF_NAME}.zip" --title "Flux $GITHUB_REF_NAME" --generate-notes
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "flux-${TAG}.zip" --clobber
+          else
+            gh release create "$TAG" "flux-${TAG}.zip" --title "Flux $TAG" --generate-notes
+          fi
