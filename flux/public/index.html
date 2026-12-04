@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-accent="lime">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Flux">
+<title>Flux · qBittorrent</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="boot"><div class="brand-mark"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div></div>
+
+<div id="app">
+  <aside id="rail">
+    <div class="brand">
+      <div class="brand-mark"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div>
+      Flux
+      <span class="conn" id="conn" title="Connection"></span>
+    </div>
+    <div class="hero">
+      <div class="speeds">
+        <div class="speed dl"><svg class="arrow" viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></svg><span class="v" id="h-dl">0</span><span class="u" id="h-dlu">B/s</span><span class="lim" id="h-dll"></span></div>
+        <div class="speed ul"><svg class="arrow" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></svg><span class="v" id="h-ul">0</span><span class="u" id="h-ulu">B/s</span><span class="lim" id="h-ull"></span></div>
+      </div>
+      <div class="spark-wrap"><canvas id="spark"></canvas></div>
+      <div class="stats" id="h-stats"></div>
+      <button class="alt-btn" id="alt-btn" title="Alternative speed limits"><span class="dot"><svg viewBox="0 0 24 24" style="width:10px;height:10px"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 12 18 6"/></svg></span><span id="alt-txt">Turtle mode off</span></button>
+    </div>
+    <nav class="filters" id="filters"></nav>
+    <div class="rail-foot">
+      <button class="ibtn" id="theme-btn" title="Toggle theme"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+      <button class="ibtn" id="settings-btn" title="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+      <button class="ibtn" id="help-btn" title="Keyboard shortcuts"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg></button>
+    </div>
+  </aside>
+
+  <main id="main">
+    <header id="topbar">
+      <div class="m-brand"><div class="brand-mark"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div>Flux</div>
+      <div class="m-hero" id="m-hero">
+        <span class="d"><svg viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></svg><span id="m-dl">0 B/s</span></span>
+        <span class="u"><svg viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></svg><span id="m-ul">0 B/s</span></span>
+      </div>
+      <label class="search">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Search torrents" autocomplete="off" spellcheck="false">
+        <kbd>/</kbd>
+      </label>
+      <button class="ibtn desk" id="density-btn" title="Toggle density (D)"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+      <button class="btn-accent desk" id="add-btn"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add</button>
+    </header>
+    <div id="chips"></div>
+    <div class="listhead">
+      <span class="title" id="lh-title">All</span>
+      <span id="lh-count" class="num"></span>
+      <span class="grow"></span>
+      <button class="lh-btn" id="mselect-btn">Select</button>
+      <select id="sort" title="Sort by"></select>
+      <button class="lh-btn" id="sortdir" title="Reverse order"><svg viewBox="0 0 24 24"><path d="M7 4v16m0 0-4-4m4 4 4-4M17 20V4m0 0-4 4m4-4 4 4"/></svg></button>
+    </div>
+    <div id="list"></div>
+    <div id="bulkbar"></div>
+  </main>
+
+  <section id="detail" aria-label="Torrent details"></section>
+
+  <nav id="tabbar">
+    <button data-tab="list" class="on"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Torrents</button>
+    <button data-tab="filters"><svg viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>Filters</button>
+    <button data-tab="add" class="add" aria-label="Add torrent"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button data-tab="alt" id="tab-alt"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 12 18 6"/></svg>Turtle</button>
+    <button data-tab="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v3m0 16v3M4.2 4.2l2.1 2.1m11.4 11.4 2.1 2.1M1 12h3m16 0h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Settings</button>
+  </nav>
+</div>
+
+<div id="login" class="hidden">
+  <div class="bgtype">flux</div>
+  <form id="login-form" autocomplete="on">
+    <h1>Sign in to<br><span>qBittorrent.</span></h1>
+    <input class="inp" name="username" id="lu" placeholder="Username" autocomplete="username" autocapitalize="off" required>
+    <input class="inp" name="password" id="lp" type="password" placeholder="Password" autocomplete="current-password">
+    <div class="err" id="login-err"></div>
+    <button class="btn-accent" type="submit">Enter</button>
+  </form>
+</div>
+
+<div id="dropover"><div>Drop to add</div></div>
+<div id="layer"></div>
+<div id="toasts"></div>
+<input type="file" id="file-in" accept=".torrent,application/x-bittorrent" multiple hidden>
+
+<script src="app.js"></script>
+</body>
+</html>

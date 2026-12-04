@@ -1,0 +1,19 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package
+        run: |
+          cp README.md flux/README.md
+          zip -r flux-${GITHUB_REF_NAME}.zip flux -x 'flux/public/mock.js'
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" "flux-${GITHUB_REF_NAME}.zip" --title "Flux $GITHUB_REF_NAME" --generate-notes
