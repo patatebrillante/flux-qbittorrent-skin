@@ -1,6 +1,6 @@
 # Flux
 
-Alternative WebUI for [qBittorrent](https://www.qbittorrent.org/). Works both on a phone and on a desktop. Plain HTML, CSS and JavaScript.
+Alternative WebUI for [qBittorrent](https://www.qbittorrent.org/). Works both on a phone and on a desktop.
 
 ![Flux on desktop](docs/screenshots/desktop.png)
 
@@ -33,17 +33,6 @@ Works with qBittorrent 4.1+ (WebUI API v2), including 5.x's new start/stop endpo
 
 **Updating:** replace the folder's contents with the new release.
 **Going back:** in Flux, open **Settings → Web UI** and switch off "Use this alternative Web UI". Or stop qBittorrent and set `WebUI\AlternativeUIEnabled=false` in `qBittorrent.conf`.
-
-## Development
-
-There's nothing to build. Serve `flux/public/` with any static server and open `index.html?demo` to use the built-in mock API:
-
-```sh
-cd flux/public && python3 -m http.server 8000
-# open http://localhost:8000/?demo
-```
-
-`python3 scripts/build-demo.py` regenerates the single-file demo in `docs/`. Pushing a `v*` tag builds the release zip.
 
 ## License
 
