@@ -5,6 +5,10 @@ on:
     types: [published]
   push:
     tags: ['v*']
+concurrency:
+  # A new tag and its published release can both start this workflow.
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
 permissions:
   contents: write
 jobs:
