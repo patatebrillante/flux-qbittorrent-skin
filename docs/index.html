@@ -957,7 +957,7 @@ window.fetch = async (input, opts = {}) => {
 
 /* ================= utilities ================= */
 const $ = (s, r = document) => r.querySelector(s);
-const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const $ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const h = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
 const store = {
@@ -1082,7 +1082,7 @@ const api = {
   stop: hashes => api.act(api.stopName, hashes),
   start: hashes => api.act(api.startName, hashes),
   del: (hashes, deleteFiles) => api.act('delete', hashes, { deleteFiles: String(!!deleteFiles) }),
-  add: fd => req('torrents/add', { body: fd, text: true }),
+  add: fd => req('torrents/add', { body: fd }),
   filePrio: (hash, ids, priority) => post('torrents/filePrio', { hash, id: ids.join('|'), priority }),
   addTrackers: (hash, urls) => post('torrents/addTrackers', { hash, urls }),
   removeTrackers: (hash, urls) => post('torrents/removeTrackers', { hash, urls: urls.join('|') }),
@@ -1262,8 +1262,8 @@ function menu(items, at, header) {
     if (x + r.width > innerWidth - 8) x = Math.max(8, innerWidth - r.width - 8);
     if (y + r.height > innerHeight - 8) y = Math.max(8, innerHeight - r.height - 8);
     el.style.left = x + 'px'; el.style.top = y + 'px';
-    $$('.scrim', layer).forEach(s => s.style.background = 'transparent');
-    $$('.scrim', layer).forEach(s => s.style.backdropFilter = 'none');
+    $('.scrim', layer).forEach(s => s.style.background = 'transparent');
+    $('.scrim', layer).forEach(s => s.style.backdropFilter = 'none');
   }
   return close;
 }
@@ -1823,7 +1823,7 @@ function buildDetail() {
     <div class="d-body" id="d-body"></div>`;
   $('#d-close').onclick = () => closeDetail();
   $('#d-more').onclick = e => { const r = e.currentTarget.getBoundingClientRect(); torrentMenu([D.hash], { x: r.left - 180, y: r.bottom + 6 }); };
-  $('#d-tabs').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; S.dtab = b.dataset.t; $$('#d-tabs button').forEach(x => x.classList.toggle('on', x === b)); $('#d-body').innerHTML = '<p class="muted">Loading…</p>'; $('#d-body').dataset.sig = ''; fetchDetail(); renderDetailLive(); };
+  $('#d-tabs').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; S.dtab = b.dataset.t; $('#d-tabs button').forEach(x => x.classList.toggle('on', x === b)); $('#d-body').innerHTML = '<p class="muted">Loading…</p>'; $('#d-body').dataset.sig = ''; fetchDetail(); renderDetailLive(); };
   $('#d-actions').onclick = e => {
     const b = e.target.closest('[data-a]'); if (!b) return;
     const a = b.dataset.a, hs = [D.hash];
@@ -2020,9 +2020,20 @@ async function addDialog({ urls = '', files = [] } = {}) {
         if ($('#a-skip', body).checked) fd.append('skip_checking', 'true');
         store.set('addDefaults', { category: cat, stopped: !start, seq, fl });
         const r = await run(api.add(fd));
-        if (typeof r === 'string' && /fail/i.test(r)) { toast('qBittorrent rejected it (duplicate or invalid?)', true); return false; }
+        // Older qBittorrent versions return Ok./Fails.; 5.2+ returns JSON counts.
+        // A successful JSON response contains "failure_count": 0, not a rejection.
+        if (typeof r === 'string' && /^Fails\.?$/i.test(r.trim())) { toast('qBittorrent rejected it (duplicate or invalid?)', true); return false; }
         const n = (u ? u.split(/\n+/).filter(Boolean).length : 0) + pendingFiles.length;
-        toast(n === 1 ? 'Torrent added' : `${n} torrents added`);
+        const structured = r && typeof r === 'object';
+        const added = structured ? (r.success_count || 0) : n;
+        const pending = structured ? (r.pending_count || 0) : 0;
+        const failed = structured ? (r.failure_count || 0) : 0;
+        if (!added && !pending) { toast('qBittorrent rejected it (duplicate or invalid?)', true); return false; }
+        const summary = [];
+        if (added) summary.push(added === 1 ? 'Torrent added' : `${added} torrents added`);
+        if (pending) summary.push(`${pending} ${pending === 1 ? 'torrent' : 'torrents'} pending`);
+        if (failed) summary.push(`${failed} failed (duplicate or invalid?)`);
+        toast(summary.join(' · '), failed > 0);
         pendingFiles = [];
       },
     }],
@@ -2136,7 +2147,7 @@ async function settingsDialog() {
     <div class="field"><div class="hint num">qBittorrent ${esc(S.version)} · Web API ${esc(S.webapi)} · Flux 1.0${DEMO ? ' · demo mode' : ''}</div></div>
     <button class="ibtn" id="s-logout" style="width:100%">${I.logout}Sign out</button>
   </div>`);
-  const segBind = (id, cur, fn) => { const el = $(id, body); const upd = v => $$('button', el).forEach(b => b.classList.toggle('on', b.dataset.v === String(v))); upd(cur); el.onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; fn(b.dataset.v); upd(b.dataset.v); }; };
+  const segBind = (id, cur, fn) => { const el = $(id, body); const upd = v => $('button', el).forEach(b => b.classList.toggle('on', b.dataset.v === String(v))); upd(cur); el.onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; fn(b.dataset.v); upd(b.dataset.v); }; };
   segBind('#s-theme', S.theme, v => { S.theme = v; store.set('theme', v); applyTheme(); });
   segBind('#s-accent', S.accent, v => { S.accent = v; store.set('accent', v); applyTheme(); });
   segBind('#s-density', S.density, v => { S.density = v; store.set('density', v); render(); });
@@ -2146,7 +2157,7 @@ async function settingsDialog() {
     title: 'Settings', body, wide: true, actions: [{ label: 'Close' }, {
       label: 'Save', kind: 'primary', onClick: async () => {
         const out = {};
-        for (const inp of $$('[data-p]', body)) {
+        for (const inp of $('[data-p]', body)) {
           const key = inp.dataset.p;
           let v;
           if (inp.type === 'checkbox') v = inp.checked;
@@ -2155,7 +2166,7 @@ async function settingsDialog() {
           else v = inp.value;
           if (v !== prefs[key]) out[key] = v;
         }
-        for (const inp of $$('[data-time]', body)) {
+        for (const inp of $('[data-time]', body)) {
           const w = inp.dataset.time, [hh, mm] = (inp.value || '0:0').split(':').map(Number);
           if (hh !== prefs[`schedule_${w}_hour`]) out[`schedule_${w}_hour`] = hh;
           if (mm !== prefs[`schedule_${w}_min`]) out[`schedule_${w}_min`] = mm;
@@ -2312,7 +2323,7 @@ function bind() {
     if (/INPUT|TEXTAREA|SELECT/.test(tag) || $('.dialog, .menu') || !$('#login').classList.contains('hidden')) return;
     const vis = S.visible;
     const curIdx = () => vis.findIndex(t => t.hash === (S.cursor || S.active));
-    const focus = hash => { S.cursor = hash; const o = rows.get(hash); o?.el.scrollIntoView({ block: 'nearest' }); if (S.active) openDetail(hash); else { $$('.row.active').forEach(r => r.classList.remove('active')); o?.el.classList.add('active'); } };
+    const focus = hash => { S.cursor = hash; const o = rows.get(hash); o?.el.scrollIntoView({ block: 'nearest' }); if (S.active) openDetail(hash); else { $('.row.active').forEach(r => r.classList.remove('active')); o?.el.classList.add('active'); } };
     if (e.key === '/' || (e.key === 'k' && (e.metaKey || e.ctrlKey))) { e.preventDefault(); $('#q').focus(); $('#q').select(); }
     else if (e.key === 'n' && !e.metaKey && !e.ctrlKey) { e.preventDefault(); addDialog(); }
     else if (e.key === 'j' || e.key === 'ArrowDown') { e.preventDefault(); const i = curIdx(); if (vis[i + 1]) focus(vis[i + 1].hash); else if (i < 0 && vis[0]) focus(vis[0].hash); }

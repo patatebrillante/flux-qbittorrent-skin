@@ -129,7 +129,7 @@ const api = {
   stop: hashes => api.act(api.stopName, hashes),
   start: hashes => api.act(api.startName, hashes),
   del: (hashes, deleteFiles) => api.act('delete', hashes, { deleteFiles: String(!!deleteFiles) }),
-  add: fd => req('torrents/add', { body: fd, text: true }),
+  add: fd => req('torrents/add', { body: fd }),
   filePrio: (hash, ids, priority) => post('torrents/filePrio', { hash, id: ids.join('|'), priority }),
   addTrackers: (hash, urls) => post('torrents/addTrackers', { hash, urls }),
   removeTrackers: (hash, urls) => post('torrents/removeTrackers', { hash, urls: urls.join('|') }),
@@ -1067,9 +1067,20 @@ async function addDialog({ urls = '', files = [] } = {}) {
         if ($('#a-skip', body).checked) fd.append('skip_checking', 'true');
         store.set('addDefaults', { category: cat, stopped: !start, seq, fl });
         const r = await run(api.add(fd));
-        if (typeof r === 'string' && /fail/i.test(r)) { toast('qBittorrent rejected it (duplicate or invalid?)', true); return false; }
+        // Older qBittorrent versions return Ok./Fails.; 5.2+ returns JSON counts.
+        // A successful JSON response contains "failure_count": 0, not a rejection.
+        if (typeof r === 'string' && /^Fails\.?$/i.test(r.trim())) { toast('qBittorrent rejected it (duplicate or invalid?)', true); return false; }
         const n = (u ? u.split(/\n+/).filter(Boolean).length : 0) + pendingFiles.length;
-        toast(n === 1 ? 'Torrent added' : `${n} torrents added`);
+        const structured = r && typeof r === 'object';
+        const added = structured ? (r.success_count || 0) : n;
+        const pending = structured ? (r.pending_count || 0) : 0;
+        const failed = structured ? (r.failure_count || 0) : 0;
+        if (!added && !pending) { toast('qBittorrent rejected it (duplicate or invalid?)', true); return false; }
+        const summary = [];
+        if (added) summary.push(added === 1 ? 'Torrent added' : `${added} torrents added`);
+        if (pending) summary.push(`${pending} ${pending === 1 ? 'torrent' : 'torrents'} pending`);
+        if (failed) summary.push(`${failed} failed (duplicate or invalid?)`);
+        toast(summary.join(' · '), failed > 0);
         pendingFiles = [];
       },
     }],
