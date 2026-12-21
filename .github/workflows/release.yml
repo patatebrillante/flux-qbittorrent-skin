@@ -19,7 +19,7 @@ jobs:
       - name: Package
         run: |
           TAG="${GITHUB_REF_NAME}"
-          cp README.md flux/README.md
+          cp README.md LICENSE flux/
           zip -r "flux-${TAG}.zip" flux -x 'flux/public/mock.js'
           echo "TAG=${TAG}" >> "$GITHUB_ENV"
       - name: Attach to release
