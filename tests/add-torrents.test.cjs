@@ -10,10 +10,10 @@ const apiSource = source.slice(source.indexOf("const API = 'api/v2/';"), source.
 const addSource = source.slice(source.indexOf('async function addDialog('), source.indexOf('/* drag & drop + paste */'));
 const magnet = 'magnet:?xt=urn:btih:13172EA252A5D135C62D5A1D7110A7F38DF97168&dn=Sweet%20Charity';
 
-async function submit(response, { urls = magnet, files = [] } = {}) {
+async function submit(response, { urls = magnet, files = [], pickedFiles, expectedRequests = 1 } = {}) {
   const fields = new Map();
   const field = selector => {
-    if (!fields.has(selector)) fields.set(selector, { value: '', checked: selector === '#a-start', classList: { add() {}, remove() {} } });
+    if (!fields.has(selector)) fields.set(selector, { value: '', checked: selector === '#a-start', classList: { add() {}, remove() {} }, click() {} });
     return fields.get(selector);
   };
   const notices = [];
@@ -35,11 +35,18 @@ async function submit(response, { urls = magnet, files = [] } = {}) {
   });
   vm.runInContext(`${apiSource}\nlet pendingFiles = [];\n${addSource}`, context);
   await context.addDialog({ urls, files });
+  if (pickedFiles) {
+    field('#a-drop').onclick();
+    field('#file-in').files = pickedFiles;
+    field('#file-in').onchange();
+  }
   const result = await modal.actions[1].onClick();
-  assert.equal(requests.length, 1);
-  assert.equal(requests[0].url, 'api/v2/torrents/add');
-  assert.equal(requests[0].options.body.get('urls'), urls || null);
-  return { result, notices };
+  assert.equal(requests.length, expectedRequests);
+  if (expectedRequests) {
+    assert.equal(requests[0].url, 'api/v2/torrents/add');
+    assert.equal(requests[0].options.body.get('urls'), urls || null);
+  }
+  return { result, notices, requests };
 }
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
@@ -89,4 +96,24 @@ test('JSON success for an uploaded torrent uses the same handler', async () => {
   const { result, notices } = await submit(json({ success_count: 1, failure_count: 0, pending_count: 0 }), { urls: '', files: [file] });
   assert.notEqual(result, false);
   assert.deepEqual(notices, [{ message: 'Torrent added', error: false }]);
+});
+
+test('the picker accepts torrent filenames regardless of MIME type or extension case', async () => {
+  const pickedFiles = [new File(['fixture'], 'example.torrent'), new File(['fixture'], 'SECOND.TORRENT', { type: 'application/octet-stream' })];
+  const { notices, requests } = await submit(json({ success_count: 2, failure_count: 0, pending_count: 0 }), { urls: '', pickedFiles });
+  assert.deepEqual(requests[0].options.body.getAll('torrents').map(f => f.name), ['example.torrent', 'SECOND.TORRENT']);
+  assert.deepEqual(notices, [{ message: '2 torrents added', error: false }]);
+});
+
+test('the picker excludes other extensions while retaining valid torrent files', async () => {
+  const pickedFiles = [new File(['fixture'], 'example.torrent'), new File(['fixture'], 'example.txt')];
+  const { notices, requests } = await submit(json({ success_count: 1, failure_count: 0, pending_count: 0 }), { urls: '', pickedFiles });
+  assert.deepEqual(requests[0].options.body.getAll('torrents').map(f => f.name), ['example.torrent']);
+  assert.deepEqual(notices, [{ message: 'Only .torrent files can be added', error: true }, { message: 'Torrent added', error: false }]);
+});
+
+test('selecting only non-torrent files does not send an upload request', async () => {
+  const { result, notices } = await submit(new Response('Ok.'), { urls: '', pickedFiles: [new File(['fixture'], 'example.torrent.txt')], expectedRequests: 0 });
+  assert.equal(result, false);
+  assert.ok(notices.some(n => n.message === 'Only .torrent files can be added' && n.error));
 });

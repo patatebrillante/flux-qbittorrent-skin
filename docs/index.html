@@ -1004,6 +1004,14 @@ function verGte(a, b) {
 }
 const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
 
+function configureFilePicker() {
+  // Match the stock WebUI: the BitTorrent MIME hint can gray out files on iOS.
+  const platform = (navigator.userAgentData?.platform ?? navigator.platform ?? '').toLowerCase();
+  if (platform.includes('ipad') || platform.includes('iphone') || (platform.includes('mac') && navigator.maxTouchPoints > 1)) {
+    $('#file-in').accept = '.torrent';
+  }
+}
+
 /* ================= icons ================= */
 const I = {
   play: '<svg class="i-play" viewBox="0 0 24 24"><path d="M7 4v16l13-8z" fill="currentColor" stroke="none"/></svg>',
@@ -1997,7 +2005,16 @@ async function addDialog({ urls = '', files = [] } = {}) {
   drawFiles();
   $('#a-files', body).onclick = e => { const b = e.target.closest('[data-rm]'); if (b) { pendingFiles.splice(+b.dataset.rm, 1); drawFiles(); } };
   const dz = $('#a-drop', body), fin = $('#file-in');
-  dz.onclick = () => { fin.value = ''; fin.onchange = () => { pendingFiles.push(...fin.files); drawFiles(); }; fin.click(); };
+  dz.onclick = () => {
+    fin.value = '';
+    fin.onchange = () => {
+      const files = [...fin.files], torrents = files.filter(f => /\.torrent$/i.test(f.name));
+      if (torrents.length !== files.length) toast('Only .torrent files can be added', true);
+      pendingFiles.push(...torrents);
+      drawFiles();
+    };
+    fin.click();
+  };
   dz.ondragover = e => { e.preventDefault(); e.stopPropagation(); dz.classList.add('over'); };
   dz.ondragleave = () => dz.classList.remove('over');
   dz.ondrop = e => { e.preventDefault(); e.stopPropagation(); dz.classList.remove('over'); pendingFiles.push(...[...e.dataTransfer.files].filter(f => /\.torrent$/i.test(f.name))); drawFiles(); hideDrop(); };
@@ -2243,6 +2260,7 @@ async function boot() {
 
 /* ================= events ================= */
 function bind() {
+  configureFilePicker();
   applyTheme();
   const sortSel = $('#sort');
   sortSel.innerHTML = SORTS.map(([k, l]) => `<option value="${k}">${l}</option>`).join('');
